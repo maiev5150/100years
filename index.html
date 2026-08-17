@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#102817">
+<title>100 Years — Memory Remains</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif;background:#07150d;color:#fff}
+body{display:flex;justify-content:center;align-items:center}
+.app{position:relative;width:min(100vw,480px);height:100dvh;max-height:1000px;overflow:hidden;background:#0b1c11}
+.page{
+  position:absolute;inset:0;overflow:hidden;
+  background-image:linear-gradient(rgba(5,20,10,.43),rgba(5,20,10,.58)),url("background.jpg");
+  background-size:cover;background-position:center;
+  display:flex;align-items:center;justify-content:center;
+  padding:28px 22px 88px;opacity:0;visibility:hidden;pointer-events:none;
+}
+.page.current{opacity:1;visibility:visible;z-index:5;pointer-events:auto}
+.page.hidden,.page.prev{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Pintu terbuka dari tengah */
+.door{position:absolute;inset:0;z-index:60;pointer-events:none;display:flex;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .15s}
+.door.active{opacity:1;visibility:visible}.door-panel{
+  width:50%;height:100%;
+  background:radial-gradient(circle at 50% 50%,rgba(210,255,184,.08),transparent 28%),
+             linear-gradient(145deg,rgba(11,45,23,.98),rgba(2,16,9,.98));
+  box-shadow:inset 0 0 70px rgba(0,0,0,.65);
+  border:1px solid rgba(191,240,160,.18);
+  transition:transform 1.25s cubic-bezier(.77,0,.18,1);
+}
+.door-left{transform-origin:left center;border-right:2px solid rgba(214,255,183,.28)}
+.door-right{transform-origin:right center;border-left:2px solid rgba(214,255,183,.28)}
+.door.open .door-left{transform:perspective(900px) rotateY(-92deg) translateX(-8%)}
+.door.open .door-right{transform:perspective(900px) rotateY(92deg) translateX(8%)}
+.door-seam{
+  position:absolute;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);
+  background:linear-gradient(180deg,transparent,rgba(230,255,205,.85),transparent);
+  box-shadow:0 0 22px rgba(201,255,173,.7);transition:opacity .45s
+}
+.door.open .door-seam{opacity:0}
+
+/* Deburan serbuk peri */
+.fairy-dust{position:absolute;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.spark{
+  position:absolute;border-radius:50%;background:#eaffc7;
+  box-shadow:0 0 6px #fff,0 0 14px rgba(183,255,129,.95);
+  animation:fairyBurst 1.7s ease-out forwards
+}
+@keyframes fairyBurst{
+  0%{transform:translate(0,0) scale(.2);opacity:0}
+  12%{opacity:1}
+  45%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:1}
+  100%{transform:translate(var(--dx2),var(--dy2)) scale(.05);opacity:0}
+}
+.dust-ring{
+  position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(.2);
+  border:2px solid rgba(220,255,190,.8);
+  box-shadow:0 0 35px rgba(185,255,130,.8);
+  animation:dustRing 1.3s ease-out forwards
+}
+@keyframes dustRing{
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:0}
+  15%{opacity:1}
+  100%{transform:translate(-50%,-50%) scale(12);opacity:0}
+}
+.content{
+  width:100%;max-width:390px;text-align:center;
+  padding:30px 22px;border:1px solid rgba(255,255,255,.35);
+  border-radius:24px;background:rgba(5,20,10,.30);
+  box-shadow:0 20px 60px rgba(0,0,0,.4);
+  backdrop-filter:blur(2px);
+}
+.cover{
+  background-image:linear-gradient(rgba(0,0,0,.22),rgba(2,18,8,.60)),url("cover.jpg");
+  background-position:center;background-size:cover;
+}
+.cover .content{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.45)}
+.kicker{font-size:13px;letter-spacing:5px;text-transform:uppercase;margin-bottom:16px;opacity:.9}
+h1{font-size:clamp(42px,12vw,64px);line-height:.92;margin:8px 0;font-weight:500;letter-spacing:2px;text-shadow:0 4px 20px #000}
+h2{font-size:31px;line-height:1.1;margin:8px 0 18px;font-weight:500}
+.subtitle{font-size:18px;letter-spacing:3px;font-style:italic;margin:8px 0 30px}
+.quote{font-size:24px;line-height:1.45;font-style:italic;margin:10px 0 20px}
+.small{font-size:14px;line-height:1.7;opacity:.92}
+.divider{width:70px;height:1px;background:rgba(255,255,255,.7);margin:20px auto}
+.event{margin:17px 0;font-size:18px;line-height:1.55}
+.label{font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.75}
+.value{font-size:19px;margin-top:3px}
+button,.btn{
+  border:1px solid rgba(255,255,255,.7);background:rgba(8,34,18,.65);color:#fff;
+  border-radius:999px;padding:13px 23px;font:inherit;cursor:pointer;
+  box-shadow:0 8px 25px rgba(0,0,0,.25);text-decoration:none;display:inline-block;
+  transition:.25s
+}
+button:hover,.btn:hover{transform:translateY(-2px);background:rgba(20,65,34,.8)}
+.nav{
+ position:absolute;left:0;right:0;bottom:18px;z-index:30;
+ display:flex;justify-content:center;gap:9px;align-items:center;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:.3s}
+.dot.active{width:22px;border-radius:10px;background:#fff}
+.nav button{padding:8px 15px;font-size:12px;background:rgba(0,0,0,.3)}
+.map{
+ width:100%;height:190px;border:0;border-radius:16px;margin:14px 0;
+ background:#d9d9d9
+}
+
+.form-wrap{
+  width:100%;
+  height:350px;
+  margin:14px 0;
+  border-radius:16px;
+  overflow:hidden;
+  background:#fff;
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+.form-wrap iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#fff;
+}
+.form-button{font-size:12px;margin-top:2px}
+@media(max-height:700px){.form-wrap{height:260px}}
+
+.music{
+ position:absolute;top:16px;right:16px;z-index:40;width:42px;height:42px;
+ padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-size:17px;background:rgba(0,0,0,.38)
+}
+.leaves{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.leaf{
+ position:absolute;top:-50px;width:14px;height:8px;border-radius:100% 0 100% 0;
+ background:rgba(174,220,142,.9);filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));
+ animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translate3d(0,-50px,0) rotate(0deg);opacity:0}
+  8%{opacity:.95}
+  50%{transform:translate3d(var(--x),55vh,0) rotate(180deg)}
+  100%{transform:translate3d(var(--x2),110vh,0) rotate(420deg);opacity:0}
+}
+.swipeHint{margin-top:18px;font-size:12px;opacity:.65;letter-spacing:1px}
+@media(max-height:700px){
+ .content{padding:22px 18px}.quote{font-size:20px}.map{height:145px}.event{margin:10px 0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="door" id="door">
+    <div class="door-panel door-left"></div>
+    <div class="door-panel door-right"></div>
+    <div class="door-seam"></div>
+  </div>
+  <div class="fairy-dust" id="fairyDust"></div>
+  <div class="leaves" id="leaves"></div>
+  <button class="music" id="musicBtn" aria-label="Musik">♫</button>
+
+  <section class="page cover current" data-page="0">
+    <div class="content">
+      <div class="kicker">Undangan Reuni</div>
+      <h1>100 Years</h1>
+      <div class="subtitle">Memory Remains</div>
+      <div class="divider"></div>
+      <p class="small">Sebuah pertemuan untuk mengenang perjalanan, persahabatan, dan cerita yang tetap tinggal dalam ingatan.</p>
+      <button id="openBtn">BUKA UNDANGAN</button>
+      <div class="swipeHint">Geser / tekan tombol untuk membuka</div>
+    </div>
+  </section>
+
+  <section class="page hidden" data-page="1">
+    <div class="content">
+      <div class="kicker">Reuni</div>
+      <h2>100 Years<br><em>Memory Remains</em></h2>
+      <div class="divider"></div>
+      <p class="small">Mari kembali berkumpul, berbagi cerita, dan menghidupkan kembali kenangan yang pernah kita ukir bersama.</p>
+      <p class="small">Karena waktu boleh berjalan, tetapi kenangan dan persahabatan tetap tinggal.</p>
+    </div>
+  </section>
+
+  <section class="page hidden" data-page="2">
+    <div class="content">
+      <div class="kicker">A Thought To Remember</div>
+      <div class="quote">“No Farewell Could Be The Last One,<br>If You Long To Meet Again”</div>
+      <div class="divider"></div>
+      <p class="small">Sampai bertemu kembali dalam suasana penuh kehangatan dan cerita.</p>
+    </div>
+  </section>
+
+  <section class="page hidden" data-page="3">
+    <div class="content">
+      <div class="kicker">Waktu & Tempat</div>
+      <h2>Save The Date</h2>
+      <div class="event"><div class="label">Hari, Tanggal</div><div class="value">Sabtu, 2 Januari 2027</div></div>
+      <div class="event"><div class="label">Waktu</div><div class="value">09.00 s/d selesai</div></div>
+      <div class="event"><div class="label">Tempat</div><div class="value">De coffee Wonosobo</div></div>
+      <iframe class="map" loading="lazy"
+        src="https://www.google.com/maps?q=De%20Coffee%20Wonosobo&output=embed"
+        title="Google Maps De Coffee Wonosobo"></iframe>
+      <a class="btn" target="_blank" rel="noopener"
+        href="https://www.google.com/maps/search/?api=1&query=De%20Coffee%20Wonosobo">BUKA GOOGLE MAPS</a>
+    </div>
+  </section>
+
+  <section class="page hidden" data-page="4">
+    <div class="content">
+      <div class="kicker">Konfirmasi Kehadiran</div>
+      <h2>Sampai Jumpa</h2>
+      <div class="divider"></div>
+      <p class="small">Terima kasih atas waktu dan kebersamaan Anda. Silakan isi formulir berikut untuk konfirmasi kehadiran.</p>
+
+      <div class="form-wrap">
+        <iframe
+          src="https://docs.google.com/forms/d/e/1FAIpQLSdBpT9hsLb7YU83QFe282vdIVQa4rbbWejjvLFKjW-iVLUYmw/viewform?embedded=true"
+          title="Form Konfirmasi Kehadiran Reuni"
+          loading="lazy"
+          allow="camera; microphone"
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      </div>
+
+      <a class="btn form-button" target="_blank" rel="noopener noreferrer"
+         href="https://docs.google.com/forms/d/e/1FAIpQLSdBpT9hsLb7YU83QFe282vdIVQa4rbbWejjvLFKjW-iVLUYmw/viewform">BUKA FORM DI TAB BARU</a>
+
+      <div class="divider"></div>
+      <p class="small"><em>“Memory remains.”</em></p>
+    </div>
+  </section>
+
+  <div class="nav">
+    <button id="prevBtn">‹</button>
+    <div id="dots"></div>
+    <button id="nextBtn">›</button>
+  </div>
+</div>
+
+<audio id="audio" loop preload="auto" src="The%20one.mp3"></audio>
+
+<script>
+const pages=[...document.querySelectorAll('.page')];
+let current=0;
+const dots=document.getElementById('dots');
+pages.forEach((_,i)=>{
+  const d=document.createElement('span'); d.className='dot'+(i===0?' active':'');
+  d.style.display='inline-block'; d.style.margin='0 4px'; dots.appendChild(d);
+});
+function fairyBurst(){
+  const box=document.getElementById('fairyDust');
+  box.innerHTML='';
+  const ring=document.createElement('div');
+  ring.className='dust-ring';
+  box.appendChild(ring);
+  for(let i=0;i<95;i++){
+    const s=document.createElement('i');
+    s.className='spark';
+    const a=Math.random()*Math.PI*2, d=80+Math.random()*280;
+    s.style.left='50%'; s.style.top='50%';
+    s.style.setProperty('--dx',(Math.cos(a)*d)+'px');
+    s.style.setProperty('--dy',(Math.sin(a)*d)+'px');
+    s.style.setProperty('--dx2',(Math.cos(a)*d+(Math.random()*180-90))+'px');
+    s.style.setProperty('--dy2',(Math.sin(a)*d+(Math.random()*180-90))+'px');
+    s.style.animationDelay=(Math.random()*.22)+'s';
+    const size=2+Math.random()*5;
+    s.style.width=size+'px'; s.style.height=size+'px';
+    box.appendChild(s);
+  }
+  setTimeout(()=>box.innerHTML='',2200);
+}
+function openDoors(done){
+  const door=document.getElementById('door');
+  fairyBurst();
+  door.classList.remove('open');
+  door.classList.add('active');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>door.classList.add('open')));
+  setTimeout(()=>{if(done)done()},520);
+  setTimeout(()=>{
+    door.classList.remove('open');
+    setTimeout(()=>door.classList.remove('active'),300);
+  },1450);
+}
+function render(n,animate=true){
+  current=Math.max(0,Math.min(pages.length-1,n));
+  const update=()=>{
+    pages.forEach((p,i)=>{
+      p.classList.remove('current','hidden','prev');
+      if(i===current)p.classList.add('current');
+      else if(i<current)p.classList.add('prev');
+      else p.classList.add('hidden');
+    });
+  };
+  if(animate) openDoors(update); else update();
+  [...dots.children].forEach((d,i)=>d.classList.toggle('active',i===current));
+}
+render(0,false);
+function next(){if(current<pages.length-1)render(current+1,true)}
+function prev(){if(current>0)render(current-1,true)}
+document.getElementById('openBtn').onclick=()=>{startMusic();next();};
+document.getElementById('nextBtn').onclick=next;
+document.getElementById('prevBtn').onclick=prev;
+
+let sx=0,sy=0;
+document.getElementById('app').addEventListener('touchstart',e=>{
+ sx=e.changedTouches[0].screenX; sy=e.changedTouches[0].screenY;
+},{passive:true});
+document.getElementById('app').addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].screenX-sx, dy=e.changedTouches[0].screenY-sy;
+ if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)){dx<0?next():prev()}
+},{passive:true});
+
+const leafBox=document.getElementById('leaves');
+for(let i=0;i<26;i++){
+ const l=document.createElement('i'); l.className='leaf';
+ l.style.left=(Math.random()*100)+'%';
+ l.style.setProperty('--x',(Math.random()*180-90)+'px');
+ l.style.setProperty('--x2',(Math.random()*240-120)+'px');
+ l.style.animationDuration=(5+Math.random()*7)+'s';
+ l.style.animationDelay=(-Math.random()*10)+'s';
+ l.style.transform='rotate('+(Math.random()*360)+'deg)';
+ leafBox.appendChild(l);
+}
+
+const audio=document.getElementById('audio');
+const musicBtn=document.getElementById('musicBtn');
+let musicStarted=false;
+
+async function startMusic(){
+  if(musicStarted) return;
+  try{
+    await audio.play();
+    musicStarted=true;
+    musicBtn.textContent='❚❚';
+  }catch(e){
+    // Browser biasanya memblokir autoplay bersuara.
+    // Musik akan mulai setelah sentuhan/klik pertama pengguna.
+  }
+}
+
+musicBtn.onclick=async()=>{
+  if(audio.paused){
+    try{ await audio.play(); musicStarted=true; musicBtn.textContent='❚❚'; }
+    catch(e){}
+  }else{
+    audio.pause();
+    musicBtn.textContent='♫';
+  }
+};
+
+// Coba autoplay saat halaman dibuka.
+window.addEventListener('load',startMusic);
+
+// Fallback autoplay: mulai setelah interaksi pertama pengguna.
+// Tombol BUKA UNDANGAN juga akan memicu musik.
+['click','touchstart','pointerdown','keydown'].forEach(evt=>{
+  document.addEventListener(evt,startMusic,{once:true,passive:true});
+});
+</script>
+</body>
+</html>
